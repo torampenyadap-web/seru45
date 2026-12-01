@@ -12,6 +12,16 @@ interface ModelInfo {
 let freeModels: string[] | null = null;
 // Tier gratis OpenRouter: 50 permintaan/hari (1000 bila saldo >= 10 kredit). Setiap permintaan dihitung, gagal atau dibatalkan.
 let requestsSent = 0;
+const failures = new Map<string, number>();
+
+// Hanya kategori kegagalan yang dicatat (tanpa isi respons) karena log Actions publik.
+const reasonOf = (e: unknown) => {
+  const msg = e instanceof Error ? e.message : '';
+  if (/^HTTP \d+/.test(msg)) return msg.slice(0, 8);
+  if (/abort|timeout/i.test(msg)) return 'timeout';
+  if (/JSON|Emiten hilang|Field|Ringkasan|Tidak ada objek/i.test(msg)) return 'format';
+  return msg.startsWith('Batas') ? 'batas' : 'lain';
+};
 
 async function listFreeModels(): Promise<string[]> {
   if (freeModels) return freeModels;
@@ -75,7 +85,7 @@ export async function askModels<T>(
     if (remaining < 5000) break;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Math.min(waveMs, remaining - 1000));
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       models.slice(i, i + width).map(async (model) => {
         const answer = await attempt(model, prompt, parse, controller.signal);
         if (answers.length < need) answers.push(answer);
@@ -83,6 +93,10 @@ export async function askModels<T>(
       }),
     );
     clearTimeout(timer);
+    for (const r of results) {
+      if (r.status === 'rejected') failures.set(reasonOf(r.reason), (failures.get(reasonOf(r.reason)) ?? 0) + 1);
+    }
   }
+  console.log(`[ai] ${answers.length}/${need} jawaban, gagal: ${[...failures].map(([k, v]) => `${k}×${v}`).join(', ') || '-'}`);
   return answers;
 }
