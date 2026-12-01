@@ -21,22 +21,33 @@ export interface ReportInput {
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const COLORS = { beli: '#15803d', jual: '#b91c1c', tahan: '#a16207', 'tidak sepakat': '#64748b' } as const;
-const TD = 'padding:5px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;';
+// Gaya lewat kelas CSS (bukan inline) agar email tetap di bawah batas ~102 KB Gmail sebelum dipotong.
+const CLASS_OF = { beli: 'beli', jual: 'jual', tahan: 'tahan', 'tidak sepakat': 'na' } as const;
+
+const STYLE = `<style>
+body{font-family:Arial,sans-serif;color:#333;margin:0}
+.w{max-width:760px;margin:0 auto;padding:20px}
+.hd{background:#0369a1;color:#fff;padding:16px 22px;border-radius:8px}
+.h{color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:26px 0 8px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:5px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;text-align:left}
+th{background:#f1f5f9}
+.up,.beli{color:#15803d}.down,.jual{color:#b91c1c}.tahan{color:#a16207}.na{color:#64748b}
+.b{text-transform:uppercase;font-weight:bold}
+.m{font-size:12px;color:#64748b}
+</style>`;
 
 const pct = (n: number | null) =>
-  n === null ? '-' : `<span style="color:${n >= 0 ? COLORS.beli : COLORS.jual}">${n >= 0 ? '+' : ''}${n.toFixed(2)}%</span>`;
+  n === null ? '-' : `<span class="${n >= 0 ? 'up' : 'down'}">${n >= 0 ? '+' : ''}${n.toFixed(2)}%</span>`;
 
-const badge = (label: keyof typeof COLORS) =>
-  `<strong style="color:${COLORS[label]};text-transform:uppercase">${esc(label)}</strong>`;
+const badge = (label: keyof typeof CLASS_OF) => `<span class="b ${CLASS_OF[label]}">${esc(label)}</span>`;
 
-const h3 = (title: string) =>
-  `<h3 style="color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:26px 0 8px">${esc(title)}</h3>`;
+const h3 = (title: string) => `<h3 class="h">${esc(title)}</h3>`;
 
 const table = (head: string[], rows: string[][]) =>
-  `<table style="border-collapse:collapse;width:100%"><tr>${head
-    .map((h) => `<th style="${TD}text-align:left;background:#f1f5f9">${esc(h)}</th>`)
-    .join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td style="${TD}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+  `<table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${rows
+    .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`)
+    .join('')}</table>`;
 
 function marketSection(input: ReportInput): string {
   const ihsg = input.ihsg
@@ -65,7 +76,7 @@ function consensusSection(input: ReportInput): string {
     ];
   });
   return h3('Konsensus Sinyal LQ45') +
-    '<p style="font-size:12px;color:#64748b">Suara per emiten: beli/tahan/jual dari 3 model AI gratis.</p>' +
+    '<p class="m">Suara per emiten: beli/tahan/jual dari 3 model AI gratis.</p>' +
     table(['Emiten', 'Harga', '1 hari', 'Konsensus', 'Suara', 'Keyakinan'], rows);
 }
 
@@ -114,15 +125,14 @@ function footerSection(input: ReportInput): string {
     input.gagalData.length ? `Data gagal diambil: ${input.gagalData.map(esc).join(', ')}.` : '',
     'Analisis ini dihasilkan model AI gratis untuk tujuan edukasi dan bukan saran investasi.',
   ].filter(Boolean);
-  return h3('Catatan') + `<ul style="font-size:12px;color:#64748b">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>`;
+  return h3('Catatan') + `<ul class="m">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>`;
 }
 
 export function renderReport(input: ReportInput) {
-  const html = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:0 auto;padding:20px;color:#333">
-<div style="background:#0369a1;color:#fff;padding:16px 22px;border-radius:8px"><h2 style="margin:0">Analisis Harian LQ45</h2>
-<p style="margin:4px 0 0;font-size:13px">${esc(input.tanggal)}</p></div>
+  const html = `<!doctype html><html><head><meta charset="utf-8">${STYLE}</head><body><div class="w">
+<div class="hd"><h2 style="margin:0">Analisis Harian LQ45</h2><p style="margin:4px 0 0;font-size:13px">${esc(input.tanggal)}</p></div>
 ${marketSection(input)}${consensusSection(input)}${moversSection(input.snapshots)}${dividendSection(input.snapshots)}${detailSection(input)}${footerSection(input)}
-</div>`;
+</div></body></html>`;
   const up = input.consensus.filter((c) => c.hasil === 'beli').length;
   const down = input.consensus.filter((c) => c.hasil === 'jual').length;
   return {

@@ -18,7 +18,7 @@ Analisis harian saham **LQ45** oleh **3 model AI gratis** (OpenRouter), dikirim 
 ## Cara kerja
 
 - Jadwal: tiap hari `23:00 UTC` (06:00 WIB), plus tombol **Run workflow** manual (`.github/workflows/daily-analysis.yml`).
-- 45 emiten dibagi 5 kelompok (9 emiten). Tiap kelompok menembak model gratis OpenRouter per gelombang dan mengambil **3 jawaban valid dari model berbeda**. Jawaban tidak valid (bukan JSON sesuai skema, emiten hilang) dibuang.
+- 45 emiten dibagi 3 kelompok (15 emiten). Tiap kelompok menembak model gratis OpenRouter per gelombang dan mengambil **3 jawaban valid dari model berbeda**. Jawaban tidak valid (bukan JSON sesuai skema, emiten hilang) dibuang.
 - Anggaran waktu total 55 menit. Bila habis, email tetap dikirim dengan jawaban yang sudah masuk.
 - Riwayat harga dan hasil konsensus disimpan ke Supabase (opsional: dilewati bila `SUPABASE_SERVICE_KEY` kosong).
 
@@ -65,6 +65,6 @@ Konstituen LQ45 ada di `src/lq45.ts`. IDX merevisi daftarnya tiap Februari dan A
 
 ## Keterbatasan
 
-- Model gratis sering kena rate limit, jadi jumlah jawaban tidak selalu 3.
+- Tier gratis OpenRouter dibatasi 50 permintaan model gratis per hari (1000 bila saldo akun minimal 10 kredit; kredit tidak terpakai oleh model gratis). Kode membatasi `OPENROUTER_MAX_REQUESTS` (default 45) per run, dan model gratis sering kena rate limit, jadi jumlah jawaban tidak selalu 3.
 - Yahoo Finance dapat memblokir IP datacenter sewaktu-waktu.
 - Jadwal dividen mendatang (ex-date) belum diambil, hanya riwayat.

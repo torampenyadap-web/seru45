@@ -10,6 +10,8 @@ interface ModelInfo {
 }
 
 let freeModels: string[] | null = null;
+// Tier gratis OpenRouter: 50 permintaan/hari (1000 bila saldo >= 10 kredit). Setiap permintaan dihitung, gagal atau dibatalkan.
+let requestsSent = 0;
 
 async function listFreeModels(): Promise<string[]> {
   if (freeModels) return freeModels;
@@ -29,6 +31,8 @@ async function listFreeModels(): Promise<string[]> {
 }
 
 async function attempt<T>(model: string, prompt: string, parse: (text: string) => T, signal: AbortSignal): Promise<Answer<T>> {
+  if (requestsSent >= num('OPENROUTER_MAX_REQUESTS', 45)) throw new Error('Batas permintaan per run tercapai');
+  requestsSent++;
   const res = await fetch(`${BASE}/chat/completions`, {
     method: 'POST',
     signal,
@@ -62,7 +66,7 @@ export async function askModels<T>(
   need = 3,
 ): Promise<Answer<T>[]> {
   const models = await listFreeModels();
-  const width = num('OPENROUTER_CONCURRENCY', 10);
+  const width = num('OPENROUTER_CONCURRENCY', 4);
   const waveMs = num('OPENROUTER_WAVE_TIMEOUT_MS', 120000);
   const answers: Answer<T>[] = [];
 

@@ -8,4 +8,4 @@ export const LQ45: readonly string[] = [
   'PGAS', 'PGEO', 'PTBA', 'SIDO', 'SMGR', 'TLKM', 'TOWR', 'UNTR', 'UNVR',
 ];
 
-export const BATCH_SIZE = 9;
+export const BATCH_SIZE = 15;
