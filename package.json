@@ -1,0 +1,27 @@
+{
+  "name": "seru45",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Analisis harian saham LQ45 oleh 3 model AI gratis, dikirim lewat email (GitHub Actions)",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --import tsx src/main.ts",
+    "dry-run": "node --env-file-if-exists=.env --import tsx src/main.ts --dry-run",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "nodemailer": "^10.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

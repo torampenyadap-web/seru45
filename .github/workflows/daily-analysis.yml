@@ -1,0 +1,40 @@
+name: Analisis Harian LQ45
+
+on:
+  schedule:
+    # 23:00 UTC = 06:00 WIB setiap hari (antrean GitHub bisa telat beberapa menit)
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: analisis-harian
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  analisis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Jalankan analisis
+        # Repo publik: log hanya berisi status, isi laporan tidak dicetak.
+        run: npm start
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_TARGET_EMAIL: ${{ secrets.SMTP_TARGET_EMAIL }}
