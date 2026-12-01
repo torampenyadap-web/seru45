@@ -9,6 +9,13 @@ interface ModelInfo {
   pricing?: { prompt?: string; completion?: string };
 }
 
+// Model gratis yang pernah memberi jawaban valid; dicoba lebih dulu. OPENROUTER_MODELS menimpa daftar ini.
+const DEFAULT_PRIORITY = [
+  'nvidia/nemotron-3.5-super-vl:free',
+  'particle-ai/particle-1:free',
+  'recursive/flint-v1.0:free',
+];
+
 let freeModels: string[] | null = null;
 // Tier gratis OpenRouter: 50 permintaan/hari (1000 bila saldo >= 10 kredit). Setiap permintaan dihitung, gagal atau dibatalkan.
 let requestsSent = 0;
@@ -25,7 +32,7 @@ const reasonOf = (e: unknown) => {
 
 async function listFreeModels(): Promise<string[]> {
   if (freeModels) return freeModels;
-  const priority = (process.env.OPENROUTER_MODELS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const custom = (process.env.OPENROUTER_MODELS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   let dynamic: string[] = [];
   try {
     const json = (await (await fetchRetry(`${BASE}/models`, {}, 1)).json()) as { data?: ModelInfo[] };
@@ -36,6 +43,8 @@ async function listFreeModels(): Promise<string[]> {
   } catch {
     console.log('[ai] daftar model gratis gagal diambil');
   }
+  // Bila daftar model berhasil diambil, buang prioritas yang sudah tidak tersedia agar permintaan tidak terbuang.
+  const priority = (custom.length ? custom : DEFAULT_PRIORITY).filter((id) => dynamic.length === 0 || dynamic.includes(id));
   freeModels = [...new Set([...priority, ...dynamic])];
   return freeModels;
 }
@@ -97,6 +106,6 @@ export async function askModels<T>(
       if (r.status === 'rejected') failures.set(reasonOf(r.reason), (failures.get(reasonOf(r.reason)) ?? 0) + 1);
     }
   }
-  console.log(`[ai] ${answers.length}/${need} jawaban, gagal: ${[...failures].map(([k, v]) => `${k}×${v}`).join(', ') || '-'}`);
+  console.log(`[ai] ${answers.length}/${need} jawaban (${answers.map((a) => a.model).join(', ') || '-'}), gagal: ${[...failures].map(([k, v]) => `${k}×${v}`).join(', ') || '-'}`);
   return answers;
 }
