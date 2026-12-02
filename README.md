@@ -25,7 +25,7 @@ Analisis harian saham **LQ45** oleh **3 model AI gratis** (OpenRouter), dikirim 
 ## Setup
 
 1. Fork atau clone repo ini.
-2. Supabase: jalankan `sql/schema.sql` di SQL Editor.
+2. Supabase: jalankan `sql/schema.sql`, lalu `sql/002_log.sql`, di SQL Editor.
 3. Di **Settings → Secrets and variables → Actions**, isi secrets:
 
 | Secret | Keterangan |
@@ -39,6 +39,28 @@ Analisis harian saham **LQ45** oleh **3 model AI gratis** (OpenRouter), dikirim 
 | `SMTP_TARGET_EMAIL` | penerima laporan |
 
 Opsional (tidak wajib): `OPENROUTER_MODELS` (daftar model prioritas, dipisah koma), `OPENROUTER_CONCURRENCY`, `OPENROUTER_WAVE_TIMEOUT_MS`, `OPENROUTER_MAX_TOKENS`, `TOTAL_BUDGET_MS`.
+
+## Log di database
+
+Tiap run (jadwal, manual, atau lokal) tercatat rapi di Supabase bila `SUPABASE_SERVICE_KEY` terisi:
+
+| Tabel | Isi |
+|---|---|
+| `log_run` | satu baris per run: pemicu, status (`sukses` / `sebagian` / `gagal`), durasi, jumlah emiten, jumlah gagal data, ringkasan (jawaban per kelompok, statistik AI, ID run GitHub), error |
+| `log_peristiwa` | log per tahap (`data`, `ai`, `email`, `db`, `fatal`): emiten yang gagal dimuat, kelompok yang kurang jawaban, dan sebagainya |
+| `log_email` | tiap email: terkirim / gagal / dry-run, penerima, subjek, ukuran, isi HTML, dan pesan error bila gagal |
+| `hasil_ai` | jawaban mentah tiap model (per kelompok emiten dan ringkasan pasar) |
+| `analisis_harian` | konsensus sinyal per emiten per hari, terhubung ke `log_run` lewat `run_id` |
+| `riwayat_saham_harian`, `riwayat_saham_perjam` | riwayat harga |
+
+Penulisan ke database bersifat opsional: bila gagal, run tetap jalan dan kegagalannya dicatat sebagai peringatan. Detail error hanya masuk database, tidak ke log Actions yang publik.
+
+Contoh melihat run terakhir:
+
+```sql
+select mulai_at, pemicu, status, durasi_detik, jumlah_emiten, jumlah_gagal_data from log_run order by mulai_at desc limit 10;
+select tahap, level, pesan from log_peristiwa where run_id = '<id run>' order by waktu;
+```
 
 ## Lokal
 

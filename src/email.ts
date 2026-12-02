@@ -142,9 +142,11 @@ ${marketSection(input)}${consensusSection(input)}${moversSection(input.snapshots
   };
 }
 
+export const emailTarget = () => process.env.SMTP_TARGET_EMAIL || process.env.SMTP_USER || '';
+
 export async function sendEmail(message: { subject: string; html: string; text: string }) {
   const user = process.env.SMTP_USER ?? '';
-  const to = process.env.SMTP_TARGET_EMAIL || user;
+  const to = emailTarget();
   if (!user || !process.env.SMTP_PASS || !to) throw new Error('SMTP_USER / SMTP_PASS / SMTP_TARGET_EMAIL belum lengkap');
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',

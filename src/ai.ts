@@ -30,6 +30,8 @@ const reasonOf = (e: unknown) => {
   return msg.startsWith('Batas') ? 'batas' : 'lain';
 };
 
+export const aiStats = () => ({ requests: requestsSent, gagal: Object.fromEntries(failures) });
+
 async function listFreeModels(): Promise<string[]> {
   if (freeModels) return freeModels;
   const custom = (process.env.OPENROUTER_MODELS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
