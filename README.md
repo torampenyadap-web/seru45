@@ -20,7 +20,7 @@ Analisis harian saham **LQ45** oleh **3 model AI gratis** (OpenRouter), dikirim 
 - Jadwal: tiap hari `23:00 UTC` (06:00 WIB), plus tombol **Run workflow** manual (`.github/workflows/daily-analysis.yml`).
 - 45 emiten dibagi 5 kelompok (9 emiten). Tiap kelompok menembak model gratis OpenRouter per gelombang dan mengambil **3 jawaban valid dari model berbeda**. Jawaban tidak valid (bukan JSON sesuai skema, emiten hilang) dibuang.
 - Anggaran waktu total 55 menit. Bila habis, email tetap dikirim dengan jawaban yang sudah masuk.
-- Riwayat harga dan hasil konsensus disimpan ke Supabase (opsional: dilewati bila `SUPABASE_SERVICE_KEY` kosong).
+- Riwayat harga dan hasil konsensus disimpan ke Supabase (opsional: dilewati bila `SUPABASE_SECRET_KEY` kosong).
 
 ## Setup
 
@@ -31,7 +31,7 @@ Analisis harian saham **LQ45** oleh **3 model AI gratis** (OpenRouter), dikirim 
 | Secret | Keterangan |
 |---|---|
 | `SUPABASE_URL` | URL proyek Supabase |
-| `SUPABASE_SERVICE_KEY` | kunci service role (rahasia) |
+| `SUPABASE_SECRET_KEY` | secret key Supabase (rahasia, pengganti service_role) |
 | `OPENROUTER_API_KEY` | API key OpenRouter |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` | contoh Gmail: `smtp.gmail.com` / `587` / `false` |
 | `SMTP_USER` / `SMTP_PASS` | akun email dan App Password |
@@ -42,7 +42,7 @@ Opsional (tidak wajib): `OPENROUTER_MODELS` (daftar model prioritas, dipisah kom
 
 ## Log di database
 
-Tiap run (jadwal, manual, atau lokal) tercatat rapi di Supabase bila `SUPABASE_SERVICE_KEY` terisi:
+Tiap run (jadwal, manual, atau lokal) tercatat rapi di Supabase bila `SUPABASE_SECRET_KEY` terisi:
 
 | Tabel | Isi |
 |---|---|

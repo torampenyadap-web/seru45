@@ -135,7 +135,7 @@ async function main() {
   const dryRun = process.argv.includes('--dry-run');
   const db = getDb();
   const withDb: WithDb = (tahap, label, fn) => (db ? run.guard(tahap, label, () => fn(db)) : Promise.resolve(undefined));
-  if (!db) run.add('info', 'db', 'SUPABASE_SERVICE_KEY kosong, penyimpanan dilewati');
+  if (!db) run.add('info', 'db', 'SUPABASE_SECRET_KEY kosong, penyimpanan dilewati');
   await withDb('db', 'catat awal run', (d) => startRun(d, run, trigger(dryRun)));
 
   let status: RunStatus = 'gagal';

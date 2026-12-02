@@ -7,7 +7,7 @@ import { fetchChart } from './sources/yahoo';
 // Isi awal riwayat harga LQ45 ke Supabase: harian 3 bulan, per jam 7 hari (sumber: Yahoo Finance).
 async function main() {
   const db = getDb();
-  if (!db) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_KEY belum diisi');
+  if (!db) throw new Error('SUPABASE_URL / SUPABASE_SECRET_KEY belum diisi');
   let harian = 0;
   let perjam = 0;
   const gagal: string[] = [];

@@ -7,7 +7,7 @@ export type RunStatus = 'sukses' | 'sebagian' | 'gagal';
 
 export function getDb(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY;
   return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
 }
 
