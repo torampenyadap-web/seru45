@@ -11,6 +11,7 @@ const RULES = `Aturan: jawab HANYA dengan satu objek JSON valid (tanpa teks lain
 export function buildBatchPrompt(snaps: Snapshot[]): string {
   return `Kamu analis saham Indonesia. Analisis emiten LQ45 berikut berdasarkan data teknikal, dividen, dan judul berita.
 Kolom: chg1d/5d/1m = perubahan harga (%), chgJam = perubahan ~7 jam perdagangan terakhir (%), rsi14, macdHist, volRatio = volume hari ini / rata-rata 20 hari, yield12bln = yield dividen 12 bulan (%).
+Seri harga (urut dari lama ke baru, gunakan untuk menilai tren): harian = penutupan harian ~1 bulan terakhir, perJam = penutupan per jam 5 hari terakhir.
 
 DATA:
 ${JSON.stringify(snaps)}

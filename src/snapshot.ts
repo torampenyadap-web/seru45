@@ -3,7 +3,10 @@ import { fetchNews } from './sources/news';
 import { fetchChart } from './sources/yahoo';
 import type { Candle, Dividend, Snapshot } from './types';
 
-const YEAR_MS = 365 * 24 * 3600 * 1000;
+const DAY_MS = 24 * 3600 * 1000;
+const YEAR_MS = 365 * DAY_MS;
+const DAILY_POINTS = 22; // ~1 bulan perdagangan
+const HOURLY_DAYS = 5;
 
 const rounded = (n: number | null) => (n === null ? null : round(n));
 
@@ -27,6 +30,7 @@ export function buildSnapshot(
   const closes = daily.map((c) => c.c);
   const close = closes[closes.length - 1];
   const { support, resistance } = supportResistance(daily);
+  const lastHour = hourly.length ? hourly[hourly.length - 1].t : 0;
   return {
     symbol,
     close,
@@ -42,6 +46,8 @@ export function buildSnapshot(
     support: round(support),
     resistance: round(resistance),
     ...dividendInfo(dividends, close, now),
+    harian: daily.slice(-DAILY_POINTS).map((c) => round(c.c)),
+    perJam: hourly.filter((c) => c.t > lastHour - HOURLY_DAYS * DAY_MS).map((c) => round(c.c)),
     berita,
   };
 }

@@ -35,6 +35,8 @@ export interface Snapshot {
   resistance: number;
   dividenTerakhir: { amount: number; tanggal: string } | null;
   yield12bln: number | null;
+  harian: number[]; // penutupan harian ~1 bulan terakhir (lama -> baru)
+  perJam: number[]; // penutupan per jam 5 hari terakhir (lama -> baru)
   berita: string[];
 }
 

@@ -7,7 +7,7 @@ Analisis harian saham **LQ45** oleh **3 model AI gratis** (OpenRouter), dikirim 
 ## Poin yang dianalisis
 
 1. **Konsensus sinyal** beli/tahan/jual per emiten dari 3 model berbeda. Suara dihitung dengan kode: mayoritas minimal 2 suara menang, selain itu ditandai "tidak sepakat".
-2. **Teknikal harian dan per jam**: perubahan harga 1 hari / 5 hari / 1 bulan / ~7 jam terakhir, SMA 20 dan 50, RSI 14, histogram MACD.
+2. **Teknikal harian dan per jam**: perubahan harga 1 hari / 5 hari / 1 bulan / ~7 jam terakhir, SMA 20 dan 50, RSI 14, histogram MACD. Model juga menerima **seri penutupan harian ~1 bulan** dan **seri per jam 5 hari terakhir** untuk menilai tren.
 3. **Support dan resistance** (20 hari terakhir) beserta level risiko dari tiap model.
 4. **Volume**: rasio volume terhadap rata-rata 20 hari, lonjakan ≥ 2x.
 5. **Dividen**: dividen terakhir dan yield 12 bulan dari riwayat Yahoo Finance (bukan jadwal ex-date mendatang).
@@ -73,6 +73,16 @@ npm start              # kirim email sungguhan
 ```
 
 Butuh Node.js 22.9 atau lebih baru.
+
+## Sumber data
+
+| Data | Sumber |
+|---|---|
+| Harga harian (1 tahun diambil, 22 hari terakhir ke AI) dan per jam (7 hari diambil, 5 hari terakhir ke AI), volume, IHSG (`^JKSE`), riwayat dividen | Yahoo Finance chart API (`query1.finance.yahoo.com/v8/finance/chart/<KODE>.JK`) |
+| Judul berita per emiten | Google News RSS |
+| Analisis dan ringkasan pasar | model gratis OpenRouter |
+
+Isi awal tabel riwayat harga ke Supabase: `npm run backfill` (harian 3 bulan, per jam 7 hari).
 
 ## Daftar emiten
 

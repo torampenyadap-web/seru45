@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env --import tsx src/main.ts",
+    "backfill": "node --env-file-if-exists=.env --import tsx src/backfill.ts",
     "dry-run": "node --env-file-if-exists=.env --import tsx src/main.ts --dry-run",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
